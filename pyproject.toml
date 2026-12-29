@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "gengnd"
+version = "1.0.0"
+description = "Generative inverse design of negative group delay metasurfaces with full-wave validation"
+requires-python = ">=3.11"
+dependencies = ["numpy","scipy","pandas","h5py","pyarrow","shapely","gdstk","scikit-learn","xgboost","torch","pymoo","pydantic>=2","pyyaml","matplotlib","typer","fastapi","uvicorn","jinja2"]
+[project.optional-dependencies]
+dev = ["pytest","pytest-cov","httpx","scikit-rf"]
+[project.scripts]
+gengnd = "gengnd.cli:app"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+gengnd = ["web/static/*","em/templates/*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]

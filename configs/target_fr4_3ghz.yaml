@@ -1,0 +1,10 @@
+# Wanted response: -3 ns at 3.0 GHz on 1.6 mm FR4.
+name: fr4-3ghz
+ngd:
+  f_center_ghz: 3.0
+  delay_ns: -3.0
+  band_mhz: 20
+  max_insertion_loss_db: 12
+  min_return_loss_db: 0
+material: {name: FR4, eps_r: 4.2, tan_d: 0.02, h_mm: 1.6}
+fab: {min_width_mm: 0.2, min_gap_mm: 0.2}

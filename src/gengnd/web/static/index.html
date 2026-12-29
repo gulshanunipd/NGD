@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GenNGD</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#1a2320;--mute:#59655f;--line:#d3dad5;--acc:#0b6e5f;--tgt:#a4540a;--bad:#a02c22;--ok:#19663c;--soft:#e4efeb}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1d2421;--ink:#e6ece8;--mute:#9caaa3;--line:#35403b;--acc:#4fc3ad;--tgt:#eda35a;--bad:#f08a7e;--ok:#7bd19d;--soft:#22332e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+header{display:flex;gap:1rem;align-items:baseline;padding:1rem 1.5rem;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font-size:1.2rem;margin:0}header p{margin:0;color:var(--mute)}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:1.5rem;padding:1.5rem;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:1rem}header{flex-direction:column;gap:0}}
+section,aside>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.1rem;margin-bottom:1.2rem}
+h2{font-size:1rem;margin:0 0 .8rem}h3{font-size:.9rem;margin:1.1rem 0 .4rem}
+label{display:block;margin:.55rem 0 .15rem;font-size:.88rem}label small{color:var(--mute)}
+input,select{width:100%;font:inherit;padding:.4rem .55rem;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+input:invalid{border-color:var(--bad)}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
+button{font:inherit;padding:.5rem .9rem;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:600;width:100%;margin-top:1rem}
+button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.msg{padding:.55rem .8rem;border-radius:5px;background:var(--soft);font-size:.9rem;margin:.7rem 0}.msg.bad{color:var(--bad)}.msg.warn{color:var(--tgt)}
+progress{width:100%;accent-color:var(--acc)}
+.runs{list-style:none;margin:0;padding:0}.runs button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:.55rem .2rem}
+.runs button[aria-current=true]{background:var(--soft)}.runs small{color:var(--mute);display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.8rem}
+.card{display:block;width:100%;text-align:left;padding:.7rem}.card[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card svg{width:100%;height:auto;border-radius:3px;margin-bottom:.4rem}.st{font-weight:600}.st.validated{color:var(--ok)}.st.missed_target{color:var(--tgt)}.st.simulation_failed{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums}.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem}.plots>div{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.row a{color:var(--acc)}.leg{font-size:.82rem;color:var(--mute)}.leg i{display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin:0 .3rem 0 .8rem}
+svg text{fill:var(--mute);font-size:11px}.empty{color:var(--mute);padding:2rem 0;text-align:center}
+</style></head><body>
+<header><h1>GenNGD</h1><p>Design planar cells with a chosen negative group delay, checked by full-wave simulation</p></header>
+<main><aside><div><h2>Target</h2><form id="form">
+<label for="name">Name</label><input id="name" value="my-design" pattern="[A-Za-z0-9_.\-]{1,60}" title="Letters, digits, dot, dash or underscore" required>
+<div class="two"><div><label for="fc">Centre <small>GHz</small></label><input id="fc" type="number" min="2.1" max="3.9" step="any" value="3" required></div>
+<div><label for="delay">Group delay <small>ns</small></label><input id="delay" type="number" min="-8" max="-0.1" step="any" value="-3" required></div>
+<div><label for="band">Band <small>MHz</small></label><input id="band" type="number" min="5" max="200" step="any" value="20" required></div>
+<div><label for="il">Max loss <small>dB</small></label><input id="il" type="number" min="1" max="20" step="any" value="12" required></div></div>
+<h3>Substrate</h3><label for="mat">Preset</label><select id="mat"><option value="FR4,4.2,0.02,1.6">FR4, 1.6 mm</option><option value="RO4003C,3.55,0.0021,1.524">RO4003C, 1.524 mm</option><option value="custom">Custom</option></select>
+<div class="two"><div><label for="er">Permittivity</label><input id="er" type="number" min="3" max="4.8" step="any" value="4.2" required></div>
+<div><label for="td">Loss tangent</label><input id="td" type="number" min="0.002" max="0.03" step="any" value="0.02" required></div>
+<div><label for="h">Thickness <small>mm</small></label><input id="h" type="number" min="0.5" max="2" step="any" value="1.6" required></div>
+<div><label for="mf">Min feature <small>mm</small></label><input id="mf" type="number" min="0.05" max="1" step="any" value="0.2" required></div></div>
+<label for="k">Designs to simulate</label><input id="k" type="number" min="1" max="16" value="8" required>
+<div id="feas" class="msg" role="status">Checking the target</div><button class="main" id="go">Find designs</button></form></div>
+<div><h2>Runs</h2><ul class="runs" id="runs"></ul></div></aside>
+<div><section id="job" hidden aria-live="polite"><h2 id="jm"></h2><progress id="jp" max="1" value="0"></progress></section>
+<section id="view"><h2>Target preview</h2><div id="pv" class="plots"></div><p class="leg">The curve is the response of one loss-limited resonance with your delay and substrate. Designs are scored against it.</p></section>
+<section id="res" hidden></section></div></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cur=null,sel=null,timer,busy=false,feasible=false;
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(Array.isArray(j.detail)?j.detail.map(d=>d.loc.slice(-1)+': '+d.msg).join('. '):j.detail||'Request failed');return j}
+const v=i=>parseFloat($(i).value);
+const spec=()=>({name:$('name').value,ngd:{f_center_ghz:v('fc'),delay_ns:v('delay'),band_mhz:v('band'),max_insertion_loss_db:v('il')},
+ material:{name:$('mat').value.split(',')[0],eps_r:v('er'),tan_d:v('td'),h_mm:v('h')},fab:{min_width_mm:v('mf'),min_gap_mm:v('mf')}});
+function ticks(a,b,n=4){const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),q=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=s),o=[];for(let t=Math.ceil(a/q-1e-9)*q;t<=b+1e-9;t+=q)o.push(+t.toFixed(6));return o}
+function plot(title,x,ser,unit){const W=420,H=230,l=44,r=8,t=8,b=34,all=ser.flatMap(s=>s.y);let lo=Math.min(...all),hi=Math.max(...all);const d=(hi-lo||1)*.06;lo-=d;hi+=d;
+ const X=q=>l+(q-x[0])/(x.at(-1)-x[0])*(W-l-r),Y=q=>t+(hi-q)/(hi-lo)*(H-t-b);
+ return `<div><h3>${title}</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}">`+ticks(lo,hi).map(q=>`<line x1="${l}" x2="${W-r}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(q)+4}" text-anchor="end">${q}</text>`).join('')+
+ ticks(x[0],x.at(-1)).map(q=>`<text x="${X(q)}" y="${H-b+16}" text-anchor="middle">${q}</text>`).join('')+`<text x="${(W+l)/2}" y="${H-3}" text-anchor="middle">Frequency (GHz)</text>`+
+ ser.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2" ${s.d?'stroke-dasharray="6 4"':''} points="${s.y.map((q,i)=>X(x[i]).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}"/>`).join('')+'</svg></div>'}
+async function check(){const f=$('feas');if(!$('form').checkValidity()){feasible=false;f.className='msg bad';f.textContent='Fill in every field with a value inside its range.';upd();return}
+ try{const r=await api('/api/feasibility',spec());feasible=r.ok;if(!r.ok){f.className='msg bad';f.textContent=r.message;$('pv').innerHTML='<p class="empty">No single resonance reaches this target, so there is no curve to show.</p>'}else{f.className='msg'+(r.notes.length?' warn':'');
+ f.textContent=r.notes.length?r.notes.join(' '):`Physically reachable. Expect about ${r.loss_db.toFixed(1)} dB loss at the centre.`;
+ $('pv').innerHTML=plot('Group delay (ns)',r.f,[{y:r.tau,c:'var(--tgt)'}])+plot('|S21| (dB)',r.f,[{y:r.s21,c:'var(--tgt)'}])}}
+ catch(e){feasible=false;f.className='msg bad';f.textContent=e.message}upd()}
+function upd(){$('go').disabled=busy||!feasible;$('go').textContent=busy?'Working':'Find designs'}
+$('form').addEventListener('input',e=>{if(['er','td','h'].includes(e.target.id))$('mat').value='custom';clearTimeout(timer);timer=setTimeout(check,250)});
+$('mat').addEventListener('change',()=>{const p=$('mat').value.split(',');if(p.length>1){$('er').value=p[1];$('td').value=p[2];$('h').value=p[3]}check()});
+let tuning=false;
+async function follow(id){busy=true;upd();$('job').hidden=false;try{for(;;){const j=await api('/api/jobs/'+id);$('jm').textContent=j.message;$('jp').value=j.progress;if($('tolmsg')&&!$('res').hidden)$(tuning?'retmsg':'tolmsg').textContent=j.message;
+ if(j.state==='done')return j.result;if(j.state==='failed')throw Error(j.message);await new Promise(r=>setTimeout(r,500))}}finally{busy=false;upd();$('job').hidden=true}}
+$('form').addEventListener('submit',async e=>{e.preventDefault();$('view').hidden=false;$('res').hidden=true;try{const j=await api('/api/runs',{spec:spec(),finalists:+$('k').value});await open_(await follow(j.job));await list()}
+ catch(x){$('feas').className='msg bad';$('feas').textContent=x.message}});
+async function list(){const r=await api('/api/runs');$('runs').innerHTML=r.length?r.map(q=>`<li><button data-r="${esc(q.run_id)}" aria-current="${cur?.run_id===q.run_id}">${esc(q.name)}<small class="num">${q.delay.toFixed(1)} ns at ${q.f0.toFixed(2)} GHz, ${q.n_validated} of ${q.n} validated</small></button></li>`).join(''):'<li class="empty">Finished runs appear here</li>'}
+$('runs').addEventListener('click',async e=>{const b=e.target.closest('button');if(b){await open_(b.dataset.r);list()}});
+async function open_(id){cur=await api('/api/runs/'+id);sel=sel&&cur.candidates.some(c=>c.id===sel)?sel:cur.candidates[0].id;$('view').hidden=true;$('res').hidden=false;draw()}
+const PN={lx:'Width',ly:'Height',w:'Line width',g:'Gap',s:'Spacing between rings',w2:'Inner line width',g2:'Second gap',dly:'Height difference',turn:'Turn height (ratio)',depth:'Turn depth (ratio)',sl:'Slot length (ratio)',sw:'Slot width'};
+const ST={validated:'Validated',missed_target:'Missed target',simulation_failed:'Simulation failed'};
+function draw(){const s=cur,c=s.candidates.find(q=>q.id===sel),w=c.fullwave,u=`/api/runs/${s.run_id}`;
+ $('res').innerHTML=`<div class="row"><h2 style="margin:0;flex:1">${esc(s.spec.name)}: ${s.n_validated} of ${s.candidates.length} designs validated</h2><button id="new">New target</button><a href="${u}/report" target="_blank" rel="noopener">Open report</a><a href="${u}/download">Download files</a></div>`+
+ s.notes.map(n=>`<p class="msg warn">${esc(n)}</p>`).join('')+`<p class="leg">${s.n_generated} geometries generated, ${s.n_manufacturable} manufacturable. Finished in ${s.wall_s} s.</p>
+ <div class="cards">${s.candidates.map(q=>`<button class="card" data-c="${q.id}" aria-pressed="${q.id===sel}">${q.svg}<b>${q.id}</b> ${q.family.replaceAll('_',' ')}<br><span class="st ${q.status}">${ST[q.status]}</span>${q.fullwave?`<br><span class="num">${q.fullwave.delay_center_ns.toFixed(2)} ns, ${q.fullwave.J2_il_db.toFixed(1)} dB loss</span>`:''}</button>`).join('')}</div>`+
+ (w?`<h2 style="margin-top:1.5rem">${c.id} details</h2><div class="plots">${plot('Group delay (ns)',s.curves.f,[{y:s.curves.tau,c:'var(--tgt)',d:1},{y:c.curves.tau,c:'var(--acc)'}])}${plot('|S21| (dB)',s.curves.f,[{y:s.curves.s21,c:'var(--tgt)',d:1},{y:c.curves.s21,c:'var(--acc)'}])}</div>
+ <p class="leg"><i style="color:var(--acc)"></i>Full wave<i style="color:var(--tgt);border-top-style:dashed"></i>Target</p>
+ <div class="plots"><table class="num"><tr><td>Mean delay error in band</td><td>${(100*w.J1_delay).toFixed(0)}% (limit 20%)</td></tr><tr><td>Mean |S21| error</td><td>${w.dmag_db.toFixed(2)} dB (limit 1.5 dB)</td></tr><tr><td>Worst insertion loss in band</td><td>${w.il_max_db.toFixed(1)} dB (limit ${s.spec.ngd.max_insertion_loss_db} dB)</td></tr><tr><td>Worst return loss in band</td><td>${w.rl_min_db.toFixed(1)} dB</td></tr><tr><td>Surrogate uncertainty</td><td>${(100*c.surrogate.uncertainty).toFixed(1)}%${c.out_of_distribution?', outside training distribution':''}</td></tr></table>
+ <table class="num">${Object.entries(c.params_mm).map(([a,b])=>`<tr><td>${PN[a]||a} <small>${a}</small></td><td>${b}${/ratio/.test(PN[a])?'':' mm'}</td></tr>`).join('')}</table></div>
+ <h3>Fine tuning</h3>${c.retuned?`<p class="num">On the refined mesh this design sat ${(1000*(c.retuned.before.f_peak_ghz-cur.target.f0_ghz)).toFixed(1)} MHz from the requested frequency. Outer size scaled by ${c.retuned.after.scale.toFixed(4)}: now ${c.retuned.delay_center_ns.toFixed(2)} ns, ${(-c.retuned.s21_db).toFixed(1)} dB loss, ${c.retuned.on_target?'on target':'still off target'}. Layout: ${esc(c.retuned.file)} in the download.</p>`:'<p class="leg">Do this before you use a layout. The search mesh can be about 1% off in frequency.</p>'}
+ <div class="row"><button id="ret" ${busy?'disabled':''}>Retune on refined mesh</button><span id="retmsg" class="leg" role="status"></span></div>
+ <h3>Fabrication tolerance</h3>${c.tolerance?`<p class="num">${(100*c.tolerance.pass_rate).toFixed(0)}% of ${c.tolerance.n_ok} perturbed copies still meet the target. The delay stays negative at the centre in ${(100*c.tolerance.negative_at_f0_rate).toFixed(0)}%. Median frequency shift ${c.tolerance.detuning_mhz.median.toFixed(0)} MHz.</p>`:''}
+ <div class="row"><select id="tp" style="width:auto" aria-label="Tolerance profile"><option value="low_loss_laminate">Low-loss laminate</option><option value="standard_fr4">Standard FR4</option></select><button id="tol" ${busy?'disabled':''}>Run tolerance analysis</button><span id="tolmsg" class="leg" role="status"></span></div>`:'')}
+$('res').addEventListener('click',async e=>{const c=e.target.closest('[data-c]');if(c){sel=c.dataset.c;draw();return}
+ if(e.target.id==='new'){$('res').hidden=true;$('view').hidden=false;cur=null;list();$('name').focus()}
+ if(e.target.id==='ret'){e.target.disabled=true;tuning=true;const r=cur.run_id;try{const j=await api(`/api/runs/${r}/candidates/${sel}/retune`,{});await follow(j.job);await open_(r)}catch(x){e.target.disabled=false;e.target.insertAdjacentHTML('afterend',`<span class="msg bad">${esc(x.message)}</span>`)}finally{tuning=false}}
+ if(e.target.id==='tol'){e.target.disabled=true;const r=cur.run_id;try{const j=await api(`/api/runs/${r}/candidates/${sel}/tolerance`,{profile:$('tp').value});await follow(j.job);await open_(r)}catch(x){e.target.disabled=false;e.target.insertAdjacentHTML('afterend',`<span class="msg bad">${esc(x.message)}</span>`)}}});
+check();list();
+</script></body></html>

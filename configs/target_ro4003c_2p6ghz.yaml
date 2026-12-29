@@ -1,0 +1,4 @@
+# RO4003C design permittivity 3.55; loss tangent 0.0021 at 2.5 GHz (Rogers data sheet).
+name: ro4003c-2p6ghz
+ngd: {f_center_ghz: 2.6, delay_ns: -5.0, band_mhz: 10, max_insertion_loss_db: 6}
+material: {name: RO4003C, eps_r: 3.55, tan_d: 0.0021, h_mm: 1.524}

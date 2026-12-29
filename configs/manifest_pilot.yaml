@@ -1,0 +1,4 @@
+name: pilot_check
+stage: pilot_check
+seed: 7
+families: {srr: 16, nested_srr: 16}
